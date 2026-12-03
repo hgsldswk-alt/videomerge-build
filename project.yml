@@ -1,0 +1,119 @@
+name: VideoMerge
+options:
+  deploymentTarget:
+    iOS: '17.0'
+  developmentLanguage: en
+  knownRegions: [en, zh-Hans, zh-Hant, ja]
+settings:
+  base:
+    APP_STORE_ID: __APP_STORE_ID__
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: '1'
+    SWIFT_VERSION: '5.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    CODE_SIGN_STYLE: Automatic
+targets:
+  VideoMerge:
+    type: application
+    platform: iOS
+    sources:
+      - path: VideoMerge
+        excludes: [Info.plist]
+      - path: Shared
+    info:
+      path: VideoMerge/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: Video Merge
+        APP_STORE_ID: $(APP_STORE_ID)
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryAddUsageDescription: Save the finished video to your photo library.
+        NSCameraUsageDescription: Record a video to add to a project.
+        NSMicrophoneUsageDescription: Capture sound while recording video.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    dependencies:
+      - target: VideoMergeShare
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hgsldswk.videomerge
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: VideoMerge AppStore
+  VideoMergeShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+        excludes: [Info.plist]
+      - Shared/L10n.swift
+      - Shared/Localizable.xcstrings
+      - Shared/ShareDraft.swift
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: Video Merge
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule: >-
+              SUBQUERY(extensionItems, $item, $item.attachments.@count > 0 AND
+              SUBQUERY($item.attachments, $attachment,
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.movie" OR
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.file-url"
+              ).@count == $item.attachments.@count).@count == extensionItems.@count
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hgsldswk.videomerge.share
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: VideoMerge Share AppStore
+  VideoMergeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - VideoMergeTests
+      - Shared/Domain.swift
+      - Shared/ShareDraft.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hgsldswk.videomerge.tests
+        GENERATE_INFOPLIST_FILE: YES
+  VideoMergeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [VideoMergeUITests]
+    dependencies:
+      - target: VideoMerge
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hgsldswk.videomerge.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: VideoMerge
+schemes:
+  VideoMerge:
+    build:
+      targets:
+        VideoMerge: all
+        VideoMergeTests: [test]
+    test:
+      targets: [VideoMergeTests]
+  VideoMergeUI:
+    build:
+      targets:
+        VideoMerge: all
+        VideoMergeUITests: [test]
+    test:
+      targets: [VideoMergeUITests]
